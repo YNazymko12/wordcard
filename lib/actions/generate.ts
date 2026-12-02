@@ -17,6 +17,11 @@ export type GenerateResult =
 
 export type SaveResult = { ok: true; id: string } | { ok: false; error: string }
 
+// ilike reads % and _ as wildcards, and PostgREST reads * as one too.
+function likeLiteral(value: string) {
+  return value.replace(/[\\%_*]/g, (character) => `\\${character}`)
+}
+
 export async function generateCardAction(
   input: string,
 ): Promise<GenerateResult> {
@@ -31,11 +36,21 @@ export async function generateCardAction(
 
   if (!auth?.claims) return { ok: false, error: 'Nicht angemeldet.' }
 
-  const { data: existing } = await supabase
+  // Only shared originals, never a personal copy: a user sees both, and the
+  // card we offer has to be the one in the library. The pattern narrows the
+  // candidates, the comparison below decides, so a stray wildcard in the input
+  // cannot hand back a different word.
+  const { data: candidates } = await supabase
     .from('words')
     .select('*')
-    .ilike('word', value)
-    .maybeSingle()
+    .is('source_id', null)
+    .ilike('word', likeLiteral(value))
+    .limit(5)
+
+  const wanted = value.toLocaleLowerCase('de-DE')
+  const existing =
+    candidates?.find((row) => row.word.toLocaleLowerCase('de-DE') === wanted) ??
+    null
 
   if (existing) {
     return {
