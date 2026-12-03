@@ -124,8 +124,16 @@ export function WordLibrary({
         </Empty>
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {filtered.map((word) => (
-            <WordCard key={word.id} word={word} lang={lang} />
+          {/* Two rows of the widest grid: what a laptop shows before any
+              scrolling. Optimised they weigh about 8 KB each, so loading them
+              eagerly costs little and decides the largest paint. */}
+          {filtered.map((word, index) => (
+            <WordCard
+              key={word.id}
+              word={word}
+              lang={lang}
+              priority={index < 8}
+            />
           ))}
         </div>
       )}

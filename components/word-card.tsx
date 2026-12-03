@@ -12,7 +12,15 @@ import {
 } from '@/lib/vocab'
 import { WordImage } from './word-image'
 
-export function WordCard({ word, lang }: { word: Word; lang: TargetLang }) {
+export function WordCard({
+  word,
+  lang,
+  priority,
+}: {
+  word: Word
+  lang: TargetLang
+  priority?: boolean
+}) {
   return (
     <Link href={`/word/${word.id}`} className="group">
       <Card className="gap-0 overflow-hidden p-0 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/5">
@@ -21,6 +29,7 @@ export function WordCard({ word, lang }: { word: Word; lang: TargetLang }) {
             src={word.image}
             word={word.word}
             sizes="(max-width: 640px) 50vw, 240px"
+            priority={priority}
           />
           <LevelBadge
             level={word.level}
