@@ -100,8 +100,18 @@ const recraft: ImageProvider = {
     }
 
     const payload = (await response.json()) as {
+      credits?: number
       data?: { b64_json?: string; url?: string }[]
     }
+
+    // Recraft bills in API units, 1000 of them to the dollar.
+    const units = payload.credits
+    console.log(
+      '[image] recraft charged:',
+      units === undefined
+        ? 'unknown'
+        : `${units} units, $${(units / 1000).toFixed(3)}`,
+    )
 
     const image = payload.data?.[0]
 
