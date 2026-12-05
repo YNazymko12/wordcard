@@ -53,7 +53,13 @@ export async function authenticate(
   const supabase = await createClient()
 
   if (intent === 'signup') {
-    const { data, error } = await supabase.auth.signUp({ email, password })
+    // Without emailRedirectTo the confirmation link lands on the Site URL, and
+    // the code in it is never exchanged — the visitor arrives signed out.
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { emailRedirectTo: `${await siteOrigin()}/auth/callback` },
+    })
 
     if (error) return { error: germanAuthError(error) }
 
@@ -74,6 +80,68 @@ export async function authenticate(
 
     if (error) return { error: germanAuthError(error) }
   }
+
+  revalidatePath('/', 'layout')
+  redirect('/')
+}
+
+// Supabase answers the same way whether or not the address has an account, so
+// the notice below must not promise that a mail was sent to this person.
+export async function requestPasswordReset(
+  _previous: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const email = String(formData.get('email') ?? '').trim()
+
+  if (!email) return { error: 'Bitte gib deine E-Mail-Adresse ein.' }
+
+  const supabase = await createClient()
+
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${await siteOrigin()}/auth/callback?next=/passwort-neu`,
+  })
+
+  if (error) return { error: germanAuthError(error) }
+
+  return {
+    notice:
+      'Falls es ein Konto mit dieser Adresse gibt, ist der Link schon unterwegs. Öffne ihn, dann kannst du ein neues Passwort setzen.',
+  }
+}
+
+export async function setNewPassword(
+  _previous: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const password = String(formData.get('password') ?? '')
+  const repeat = String(formData.get('repeat') ?? '')
+
+  if (password.length < 6) {
+    return { error: 'Das Passwort braucht mindestens 6 Zeichen.' }
+  }
+
+  if (password !== repeat) {
+    return { error: 'Die beiden Passwörter stimmen nicht überein.' }
+  }
+
+  const supabase = await createClient()
+
+  // The recovery link signs the user in first, so this writes the password of
+  // whoever opened it. Without that session Supabase throws
+  // AuthSessionMissingError, which carries no code and would land on the
+  // generic "try again" — useless on a page that cannot work without a link.
+  const { data: auth } = await supabase.auth.getClaims()
+
+  if (!auth?.claims) {
+    return {
+      error:
+        'Der Link ist abgelaufen oder schon benutzt. Fordere einen neuen an.',
+    }
+  }
+
+  const { error } = await supabase.auth.updateUser({ password })
+
+  if (error) return { error: germanAuthError(error) }
 
   revalidatePath('/', 'layout')
   redirect('/')

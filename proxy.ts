@@ -2,7 +2,9 @@ import { createServerClient, parseCookieHeader } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
 // Reachable signed out; a signed-in visitor is sent to the library instead.
-const AUTH_ROUTES = ['/login']
+// /passwort-neu is deliberately not here: the recovery link signs the user in
+// first, so that page needs a session like any other.
+const AUTH_ROUTES = ['/login', '/passwort-vergessen']
 
 // Always reachable, in either direction: these finish a sign-in that is still
 // in flight, so neither redirect may fire.

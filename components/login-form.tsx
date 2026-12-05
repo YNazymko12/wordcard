@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from 'react'
 import { useFormStatus } from 'react-dom'
+import Link from 'next/link'
 import { Eye, EyeOff, LogIn, MailCheck, UserPlus } from 'lucide-react'
 import {
   authenticate,
@@ -108,7 +109,15 @@ export function LoginForm({ linkError }: { linkError?: string }) {
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="password">Passwort</Label>
+            <div className="flex items-baseline justify-between gap-2">
+              <Label htmlFor="password">Passwort</Label>
+              <Link
+                href="/passwort-vergessen"
+                className="text-label text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              >
+                Vergessen?
+              </Link>
+            </div>
             <InputGroup>
               <InputGroupInput
                 id="password"

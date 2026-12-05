@@ -18,6 +18,10 @@ const MESSAGES: Record<string, string> = {
   signup_disabled: 'Neue Konten sind im Moment nicht möglich.',
   user_banned: 'Dieses Konto ist gesperrt.',
   otp_expired: 'Der Link ist abgelaufen. Fordere einen neuen an.',
+  session_not_found:
+    'Deine Sitzung ist abgelaufen. Fordere einen neuen Link an.',
+  reauthentication_needed:
+    'Melde dich noch einmal an, dann kannst du das Passwort ändern.',
   flow_state_expired: 'Der Link ist abgelaufen. Versuche es noch einmal.',
   flow_state_not_found: 'Der Link gilt nicht mehr. Versuche es noch einmal.',
   bad_code_verifier:
