@@ -24,10 +24,13 @@ const MESSAGES: Record<string, string> = {
     'Melde dich noch einmal an, dann kannst du das Passwort ändern.',
   flow_state_expired: 'Der Link ist abgelaufen. Versuche es noch einmal.',
   flow_state_not_found: 'Der Link gilt nicht mehr. Versuche es noch einmal.',
+  // "Sign in here instead" was the old wording. It is useless advice to
+  // someone resetting a forgotten password, which is the common way to land
+  // on these two codes.
   bad_code_verifier:
-    'Dieser Link gehört zu einem anderen Gerät. Melde dich hier direkt an.',
+    'Öffne den Link in dem Browser, in dem du ihn angefordert hast.',
   pkce_code_verifier_not_found:
-    'Dieser Link gehört zu einem anderen Browser. Melde dich hier direkt an.',
+    'Öffne den Link in dem Browser, in dem du ihn angefordert hast.',
   bad_oauth_state: 'Die Anmeldung wurde unterbrochen. Versuche es noch einmal.',
   bad_oauth_callback:
     'Die Anmeldung wurde unterbrochen. Versuche es noch einmal.',
