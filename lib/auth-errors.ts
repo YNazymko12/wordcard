@@ -37,6 +37,7 @@ const MESSAGES: Record<string, string> = {
   provider_disabled: 'Diese Anmeldeart ist nicht aktiv.',
   link_invalid: 'Dieser Link ist ungültig oder schon benutzt.',
   provider_denied: 'Die Anmeldung wurde abgebrochen.',
+  access_denied: 'Die Anmeldung wurde abgebrochen.',
 }
 
 const FALLBACK = 'Das hat nicht geklappt. Versuche es bitte noch einmal.'

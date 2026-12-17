@@ -8,9 +8,13 @@ export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl
   const next = safeNext(searchParams.get('next'), origin)
 
-  if (searchParams.get('error')) {
-    return failure(origin, 'provider_denied')
-  }
+  // Supabase names the reason in error_code and leaves error itself at
+  // access_denied, so reading error alone tells an expired link the user that
+  // they cancelled the sign-in.
+  const failureCode =
+    searchParams.get('error_code') ?? searchParams.get('error')
+
+  if (failureCode) return failure(origin, failureCode)
 
   const code = searchParams.get('code')
   const tokenHash = searchParams.get('token_hash')
